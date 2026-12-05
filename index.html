@@ -119,6 +119,7 @@ body.phone.menuOpen .hright{display:grid;grid-template-columns:1fr 1fr}
 body.phone.menuOpen .h-top{z-index:20}
 body.phone.menuOpen #ctrls{opacity:.25;pointer-events:none}
 body.phone .hright .hbtn{padding:7px 10px;font-size:11px;text-align:left}
+body.phone .hright>*:not(#freeBtn):not(#cineBtn):not(#home){display:none!important}body.phone.menuOpen .hright{grid-template-columns:1fr}
 body.phone .h-inst{top:calc(env(safe-area-inset-top,0px) + 50px);font-size:8px;gap:5px;letter-spacing:.08em}
 body.phone .h-inst b{font-size:10px}
 body.phone .chip{padding:1px 4px}
@@ -262,6 +263,8 @@ body.lying #ctrls,body.lying #cabUI{display:none!important}
 #dmgList button.eng{background:rgba(255,138,31,.22);border-color:rgba(255,138,31,.6)}#dmgList .none{font-size:12px;color:var(--muted)}
 #gToggle{align-self:flex-end;margin-top:-4px;background:rgba(111,184,255,.12);border:1px solid rgba(111,184,255,.35);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700}
 #ghostPanel.collapsed>*:not(.gp-top):not(#gToggle){display:none!important}
+#ghostPanel{max-height:calc(100% - env(safe-area-inset-top,0px) - 116px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}#ghostPanel>*{flex-shrink:0}
+body.phone #ghostPanel{top:calc(env(safe-area-inset-top,0px) + 54px);max-height:calc(100% - env(safe-area-inset-top,0px) - 62px);width:184px;padding:7px 9px;gap:4px;font-size:12px}body.phone #ghostPanel button{padding-top:5px;padding-bottom:5px}
 .gp-num{display:flex;gap:4px}.gp-num input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(111,184,255,.4);border-radius:8px;color:#eaf4ff;padding:5px 7px;font:inherit;font-size:13px}
 .gp-num button{background:#6fb8ff;color:#08121e;border:0;border-radius:8px;padding:5px 9px;font-weight:700;font-size:12px}
 #hyperBtnC{background:var(--panel);border:1px solid rgba(180,140,255,.6);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px;color:#d8c7ff}
@@ -336,7 +339,7 @@ body.heli:not(.touch) #heliKeys{display:block}
     <button id="softBtnM" class="hbtn helpBtn" type="button">Softbody: Kapalı</button>
     <button id="sandBtnM" class="hbtn helpBtn" type="button">Sandbox: Kapalı</button>
     <button id="ctlBtnM" class="hbtn helpBtn" type="button">🎮 Kontroller</button>
-    <button id="realBtnM" class="hbtn helpBtn" type="button">Gerçekçi uçuş: Kapalı</button><button id="pdBtnM" class="hbtn helpBtn" type="button">Parça hasarı: Kapalı</button><button id="resBtnM" class="hbtn helpBtn" type="button">Çözünürlük: Otomatik</button>
+    <button id="realBtnM" class="hbtn helpBtn" type="button">Gerçekçi uçuş: Kapalı</button><button id="pdBtnM" class="hbtn helpBtn" type="button">Parça hasarı: Kapalı</button><button id="gfxBtnM" class="hbtn helpBtn mirrorBtn" data-of="gfxBtn" type="button">Grafik</button><button id="wxBtnM" class="hbtn helpBtn mirrorBtn" data-of="wxBtn" type="button">Hava</button><button id="lightBtnM" class="hbtn helpBtn mirrorBtn" data-of="lightBtn" type="button">Işık</button><button id="nightBtnM" class="hbtn helpBtn mirrorBtn" data-of="nightBtn" type="button">Gece</button><button id="sndM" class="hbtn helpBtn mirrorBtn" data-of="snd" type="button">Ses</button><button id="resBtnM" class="hbtn helpBtn" type="button">Çözünürlük: Otomatik</button>
     <button id="classicBtnM" class="hbtn helpBtn" type="button">İlk sürüm grafik: Kapalı</button>
     <button id="helpBtn" class="hbtn helpBtn" type="button">⌨ Bilgisayar kontrolleri</button>
   </section>
@@ -4918,7 +4921,10 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function enableTouch(){if(DEV.mode==='pc')return;document.body.classList.add('touch');}
 const DEV={mode:null};
-function setDevice(m){DEV.mode=m;const b=document.body;b.classList.toggle('phone',m==='phone');b.classList.toggle('tablet',m==='tablet');b.classList.toggle('pc',m==='pc');
+// a 'tablet' with a phone-sized screen gets the phone layout, so the top buttons never cover the controls
+function devClasses(){const m=DEV.mode,b=document.body;if(!m)return;const ph=m==='phone'||(m==='tablet'&&Math.min(innerWidth,innerHeight)<500);b.classList.toggle('phone',ph);b.classList.toggle('tablet',m==='tablet'&&!ph);b.classList.toggle('pc',m==='pc');}
+addEventListener('resize',()=>{try{devClasses();}catch(e){}});
+function setDevice(m){DEV.mode=m;const b=document.body;devClasses();
   b.classList.toggle('touch',m!=='pc');b.classList.remove('menuOpen');$('devPick').hidden=true;try{localStorage.setItem('gp_dev',m);}catch(e){}resize();}
 {let last=null;try{last=localStorage.getItem('gp_dev');}catch(e){}
   const guess=last||(isTouch?(Math.min(screen.width,screen.height)<600?'phone':'tablet'):'pc');
@@ -4971,7 +4977,7 @@ function toggleFree(){G.freeCam=!G.freeCam;document.body.classList.toggle('freec
     toast(isTouch||document.body.classList.contains('touch')?'Serbest kamera · sağ tarafı sürükle':'Serbest kamera · fareyle sürükle, tekerlekle yakınlaş');}
   else toast('Serbest kamera kapalı');}
 function isNight(){const h=(6+dayT/DAY_LEN*24)%24;return h>=19||h<5.5;}
-function toggleNight(){const n=isNight();dayT=DAY_LEN*(n?6:17)/24;toast(n?'Gündüz · 12:00':'Gece · 23:00');}
+function toggleNight(){const n=isNight();dayT=DAY_LEN*(n?6:17)/24;{const nl=n?'Gece yap':'Gündüz yap';G.nightLbl=nl;$('nightBtn').textContent=nl;}toast(n?'Gündüz · 12:00':'Gece · 23:00');}
 $('freeBtn').onclick=toggleFree;
 $('cabLightBtn').onclick=()=>{$('cabLightPanel').hidden=!$('cabLightPanel').hidden;$('bedPanel').hidden=true;applyCabinLights();};
 $('cabLightClose').onclick=()=>{$('cabLightPanel').hidden=true;};$('cabLightOn').onclick=()=>setCabinLights(true);$('cabLightOff').onclick=()=>setCabinLights(false);
@@ -6361,6 +6367,7 @@ function loop(now){
   requestAnimationFrame(loop);
   try{perfStep((now-last)/1000);}catch(e){}
   if(mode!=='play'){const pe=document.getElementById('pdPanel');if(pe&&!pe.hidden)pe.hidden=true;}
+  {const gp=document.getElementById('ghostPanel'),ov=document.getElementById('over');if(gp&&ov){const v=ov.hidden?'':'hidden';if(gp.style.visibility!==v)gp.style.visibility=v;}}   // the space menu never sits on top of the crash screen
   let dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(CINE.slowT>0){CINE.slowT-=dt;dt*=.3;}
   sparkBudget=80;
@@ -6431,6 +6438,7 @@ Object.assign(I18N.D,{"Boyut için bir buton seç": "Tap a button to resize it",
 Object.assign(I18N.D,{"Konumları ve boyutları sıfırla":"Reset positions and sizes"});
 Object.assign(I18N.D,{"↺ Butonları sıfırla": "↺ Reset buttons", "Emin misin?": "Are you sure?", "Bütün butonların yeri ve boyutu ilk haline dönecek.": "All buttons will go back to their original place and size.", "Hayır": "No", "Evet, sıfırla": "Yes, reset", "Butonlar sıfırlandı": "Buttons reset"});
 Object.assign(I18N.D,{"🛞 Tekerlekleri kopar": "🛞 Break the gear", "sen kopardın": "you broke it"});
+Object.assign(I18N.D,{"Işık: Açık":"Lights: On","Işık: Kapalı":"Lights: Off","Işık: Oto":"Lights: Auto"});
 Object.assign(I18N.D,{"Parça hasarı: Kapalı":"Part damage: Off","Parça hasarı: Açık":"Part damage: On","Parça hasarı: ":"Part damage: ","Parça hasarı açık: hasar sadece vurulan parçayı etkiler":"Part damage on: a hit only damages the part it lands on","Parça hasarı kapalı":"Part damage off","UÇAK DURUMU":"PLANE STATUS","Ana gövde parçalandı!":"The main body broke apart!","Ana gövde":"Main body","Tekerlekler":"Landing gear","KOPTU":"GONE","YANIYOR":"ON FIRE","Motor ":"Engine "});
 Object.assign(I18N.D,{"MOTOR PATLADI! (":"ENGINE EXPLODED! (","MOTOR PATLADI!":"ENGINE EXPLODED!","Çarptın! Gövde %":"You crashed! Hull %","Yörünge açık: Dünya'nın etrafında dönersin":"Orbit on: you circle around the Earth"});
 Object.assign(I18N.D,{"Uçak yerde veya suda dururken tamir edilebilir":"The plane can be repaired when it is on the ground or on the water"});
@@ -6465,6 +6473,11 @@ function setLang(l){I18N.lang=l;I18N.cache.clear();
   if(mode==='menu'){try{showPlane(sel);}catch(e){}}}
 I18N_OBS.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
 document.querySelectorAll('.langBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();setLang(I18N.lang==='en'?'tr':'en');b.blur();});
+// hangar copies of the in-flight setting buttons: they press the real button and show its current label
+document.querySelectorAll('.mirrorBtn').forEach(mb=>{const src=$(mb.dataset.of);if(!src)return;
+  const sync=()=>{if(mb.textContent!==src.textContent)mb.textContent=src.textContent;mb.classList.toggle('on',src.classList.contains('on'));};
+  mb.onclick=e=>{e.stopPropagation();if(src.id==='wxBtn'){const ks=Object.keys(WXDEF);setWeather(ks[(ks.indexOf(G.wx)+1)%ks.length]);}else src.click();mb.blur();setTimeout(sync,0);setTimeout(sync,120);};
+  new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});sync();});
 setLang('en');
 updateTime(0);
 showPlane(0);setGfx(GFX.level);
